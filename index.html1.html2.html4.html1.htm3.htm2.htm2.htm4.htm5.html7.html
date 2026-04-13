@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spider Game Pro (Clean)</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            color: white;
+            text-align: center;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            overflow-x: hidden;
+        }
+body {
+    touch-action: manipulation;
+}
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+        /* BACKGROUND SPIDER PATTERN */
+        body::before {
+            content: "";
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: url('https://upload.wikimedia.org/wikipedia/commons/6/6b/Black_spider.svg') repeat;
+            background-size: 200px;
+            opacity: 0.04;
+            z-index: -1;
+        }
+
+        /* LOADER */
+        #loader {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #333;
+            border-top: 6px solid cyan;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .container {
+            display: none;
+            margin-top: 40px;
+        }
+
+        /* BOX DESIGN */
+        .box {
+            background: rgba(0,0,0,0.75);
+            padding: 20px;
+            width: 320px;
+            margin: 20px auto;
+            border-radius: 12px;
+            box-shadow: 0 0 15px cyan;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        input {
+            padding: 10px;
+            width: 90%;
+            margin: 10px;
+            border: none;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: cyan;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #00ffff;
+            transform: scale(1.05);
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #111;
+            margin: 5px;
+            padding: 8px;
+            border-radius: 5px;
+        }
+        /* ---------- MOBILE FIX ---------- */
+
+@media screen and (max-width: 600px) {
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .box {
+        width: 90%;
+        padding: 15px;
+    }
+
+    input {
+        width: 95%;
+        font-size: 16px;
+    }
+
+    button {
+        width: 100%;
+        margin-top: 5px;
+    }
+
+    .moving-spider {
+        width: 35px; /* smaller spider on mobile */
+    }
+
+    .logo {
+        width: 60px;
+    }
+}
+    </style>
+</head>
+
+<body>
+    <img 
+  src="https://upload.wikimedia.org/wikipedia/commons/6/6b/Black_spider.svg"
+  class="moving-spider"
+/>
+
+<!-- LOADER -->
+<div id="loader">
+    <div class="spinner"></div>
+    <p>Loading...</p>
+</div>
+
+<!-- MAIN -->
+<div class="container" id="mainContent">
+
+    <h1>🕷️ Spider Game Pro</h1>
+
+    <!-- LOGIN -->
+<div class="box" id="loginBox">
+    <h2>🔐 Login</h2>
+    <input type="text" id="playerName" placeholder="Enter name"><br>
+    <input type="password" id="password" placeholder="Password"><br>
+    <button onclick="login()">Start Game</button>
+    <p id="message"></p>
+</div>
+
+<!-- GAME (HIDDEN FIRST) -->
+<div class="box" id="gameSection" style="display:none;">
+    <h2>🎮 Guess Game</h2>
+
+    <p>Player: <span id="currentPlayer"></span></p>
+    <p>Score: <span id="score">0</span></p>
+
+    <input type="number" id="guessInput"><br>
+    <button onclick="checkGuess()">Guess</button>
+
+    <p id="gameMessage"></p>
+
+    <button onclick="resetGame()">🔄 Reset</button>
+<!-- LEADERBOARD -->
+<div class="box" id="leaderboardBox" style="display:none;">
+    <h3>🏆 Leaderboard</h3>
+    <ul id="leaderboard"></ul>
+
+    <button onclick="resetLeaderboard()">🔄 Reset Leaderboard</button>
+</div>
+
+<script>
+    let secretNumber = Math.floor(Math.random() * 10) + 1;
+    let score = 0;
+    let playerName = "";
+
+    let leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || {};
+
+    // LOADER
+    window.onload = function () {
+        setTimeout(() => {
+            document.getElementById("loader").style.display = "none";
+            document.getElementById("mainContent").style.display = "block";
+            updateLeaderboard();
+        }, 1200);
+    };
+
+    // LOGIN
+    function login() {
+    let name = document.getElementById("playerName").value;
+    let pass = document.getElementById("password").value;
+
+    if (name === "" || pass === "") {
+        document.getElementById("message").innerText = "⚠️ Please fill all fields";
+        return;
+    }
+
+    if (pass === "1234") {
+        playerName = name;
+
+        document.getElementById("currentPlayer").innerText = playerName;
+
+        
+
+        // HIDE LOGIN
+        document.getElementById("loginBox").style.display = "none";
+
+        // SHOW GAME
+        document.getElementById("gameSection").style.display = "block";
+        
+        document.getElementById("leaderboardBox").style.display = "block";
+
+    } else {
+        document.getElementById("message").innerText = "❌ Wrong password";
+    }
+}
+
+    // GAME
+    function checkGuess() {
+        let guess = Number(document.getElementById("guessInput").value);
+
+        if (guess === secretNumber) {
+            score++;
+            document.getElementById("score").innerText = score;
+            document.getElementById("gameMessage").innerText = "🔥 Correct!";
+            saveScore();
+
+        } else if (guess < secretNumber) {
+            document.getElementById("gameMessage").innerText = "📉 Too low";
+        } else {
+            document.getElementById("gameMessage").innerText = "📈 Too high";
+        }
+    }
+
+    function resetGame() {
+        secretNumber = Math.floor(Math.random() * 10) + 1;
+        score = 0;
+        document.getElementById("score").innerText = score;
+        document.getElementById("gameMessage").innerText = "";
+    }
+
+    // LEADERBOARD
+    function saveScore() {
+    if (!leaderboard[playerName]) {
+        leaderboard[playerName] = [];
+    }
+
+    leaderboard[playerName].push(score);
+
+    localStorage.setItem("leaderboard", JSON.stringify(leaderboard));
+
+    updateLeaderboard();
+}
+
+    function updateLeaderboard() {
+    let list = document.getElementById("leaderboard");
+    list.innerHTML = "";
+
+    for (let player in leaderboard) {
+
+        let bestScore = Math.max(...leaderboard[player]);
+
+        let li = document.createElement("li");
+        li.innerText = player + " - Best Score: " + bestScore;
+
+        list.appendChild(li);
+    }
+}
+    function resetLeaderboard() {
+    leaderboard = {};
+    localStorage.removeItem("leaderboard");
+    updateLeaderboard();
+}
+</script>
+
+</body>
+</html>
